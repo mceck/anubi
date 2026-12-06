@@ -869,12 +869,16 @@ int animation_frame(const YrAnimation *anim, int phase) {
     return anim->frames[((int)(get_time() / anim->duration) + phase) % anim->frame_count];
 }
 
+// The scene is laid out on the 240x136 splash image and stretched to fill the screen; the cast
+// keeps its proportions, sized by the horizontal stretch.
 void draw_splash(void) {
-    draw_texture_ex(assets_map[tx_splash], 240, 136);
+    float sx = screen_width() / 240.0f, sy = screen_height() / 136.0f;
+    draw_texture_ex(assets_map[tx_splash], 240, 136, .width=screen_width(), .height=screen_height());
     for (size_t i = 0; i < ARRAY_LEN(SPLASH_CAST); i++) {
         const SplashSprite *s = &SPLASH_CAST[i];
+        int size = s->size * sx;
         draw_texture_ex(assets_map[animation_frame(s->anim, s->phase)], 64, 64,
-                        .x=s->x - s->size / 2, .y=SPLASH_GROUND - s->size, .width=s->size, .height=s->size);
+                        .x=s->x * sx - size / 2, .y=SPLASH_GROUND * sy - size, .width=size, .height=size);
     }
 
     // YR_LAY_CT halves the x offset: .x=4 shifts the shadow 2px right.
